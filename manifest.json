@@ -1,33 +1,54 @@
 {
   "manifest_version": 3,
-  "name": "NotebookLM LaTeX Renderer",
-  "version": "1.1", // Version erhöht
-  "description": "Rendert automatisch LaTeX-Formeln ($...$ und $$...$$) auf notebooklm.google.com mithilfe von KaTeX und hebt sie hervor.",
-  // Der "icons"-Abschnitt wurde entfernt, da keine Icons vorhanden sind.
-  // Du kannst ihn später wieder hinzufügen, wenn du Icons erstellst.
-  // "icons": {
-  //   "48": "icons/icon48.png",
-  //   "128": "icons/icon128.png"
-  // },
+  "name": "Gemini Notebook & NotebookLM LaTeX Enhancer",
+  "version": "2.0.0",
+  "description": "Erweitert Gemini Notebook und NotebookLM um Chemie-Formeln (mhchem), sicheres KaTeX-Fallback-Rendering, Dark-Mode-Styling und Klick-zum-Kopieren von LaTeX.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "LaTeX Enhancer Einstellungen",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
   "content_scripts": [
     {
-      "matches": ["https://notebooklm.google.com/*"],
+      "matches": [
+        "https://notebook.google.com/*",
+        "https://notebooklm.google.com/*"
+      ],
       "css": [
-        "katex/katex.min.css", // KaTeX Standard-Styles
-        "custom_styles.css"    // Eigene Styles hinzufügen
-        ],
+        "katex/katex.min.css",
+        "custom_styles.css"
+      ],
       "js": [
         "katex/katex.min.js",
-        "katex/auto-render.min.js",
+        "katex/mhchem.min.js",
+        "katex/copy-tex.min.js",
+        "math_parser.js",
         "content_script.js"
-        ],
+      ],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": [ "katex/fonts/*" ],
-      "matches": [ "https://notebooklm.google.com/*" ]
+      "resources": [
+        "katex/fonts/*"
+      ],
+      "matches": [
+        "https://notebook.google.com/*",
+        "https://notebooklm.google.com/*"
+      ]
     }
   ]
 }
