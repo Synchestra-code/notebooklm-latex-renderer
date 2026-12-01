@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>LaTeX Enhancer Optionen</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f4f5;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #e4e4e7;
+      --accent: #4f46e5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #18181b;
+        --surface: #27272a;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --border: #3f3f46;
+        --accent: #818cf8;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 290px;
+      margin: 0;
+      padding: 14px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-title {
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .header-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .row-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .row-label span {
+      font-weight: 500;
+    }
+
+    .row-label small {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .block label {
+      font-weight: 500;
+    }
+
+    select,
+    input[type="color"] {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    input[type="color"] {
+      height: 32px;
+      padding: 2px 4px;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .footer {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="header-title">LaTeX Enhancer</div>
+      <div class="header-sub">Gemini Notebook &amp; NotebookLM</div>
+    </div>
+    <input type="checkbox" id="enabled" title="Erweiterung aktivieren/deaktivieren" aria-label="Erweiterung aktivieren">
+  </div>
+
+  <div class="section" id="controls">
+    <div class="row">
+      <div class="row-label">
+        <span>Chemie-Formeln (mhchem)</span>
+        <small>Rendert \ce{...} und \pu{...}</small>
+      </div>
+      <input type="checkbox" id="enableMhchem">
+    </div>
+
+    <div class="row">
+      <div class="row-label">
+        <span>Inline $...$ rendern</span>
+        <small>Mit Schutz für Geldbeträge ($5)</small>
+      </div>
+      <input type="checkbox" id="enableSingleDollar">
+    </div>
+
+    <div class="row">
+      <div class="row-label">
+        <span>Klick zum Kopieren</span>
+        <small>Kopiert rohen LaTeX-Code</small>
+      </div>
+      <input type="checkbox" id="clickToCopy">
+    </div>
+
+    <div class="block">
+      <label for="highlightMode">Formel-Hervorhebung</label>
+      <select id="highlightMode">
+        <option value="auto">Auto (Dark &amp; Light Mode)</option>
+        <option value="none">Aus (Transparent)</option>
+        <option value="custom">Eigene Akzentfarbe</option>
+      </select>
+      <div id="customColorWrap" class="hidden">
+        <input type="color" id="customBgColor" value="#6366f1" aria-label="Eigene Akzentfarbe">
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>KaTeX v0.19.1</span>
+    <span>v2.0.0</span>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

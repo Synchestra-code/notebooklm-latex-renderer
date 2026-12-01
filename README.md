@@ -1,86 +1,68 @@
-# NotebookLM LaTeX Renderer - Chrome Extension
+# Gemini Notebook & NotebookLM LaTeX Enhancer (Chrome Extension)
 
-## Description
+## Overview
 
-This Chrome extension automatically finds and renders LaTeX mathematical formulas embedded within Google's NotebookLM service (`notebooklm.google.com`). It uses the KaTeX library to display both inline (`$...$`) and display (`$$...$$`) math expressions beautifully and correctly.
+A lightweight, offline-capable Manifest V3 Chrome extension for **Google Gemini Notebook** (`notebook.google.com`) and legacy **NotebookLM** (`notebooklm.google.com`).
 
-Additionally, it applies a subtle light gray background to the rendered formulas for better visual distinction.
+> **Note on Native LaTeX Support:** Google introduced native LaTeX rendering in NotebookLM in October 2025 and rebranded the service to **Gemini Notebook** (`notebook.google.com`) in July/August 2026. Version `2.0.0` of this extension has been rebuilt to **safely coexist** with native rendering and add features Gemini Notebook still lacks out of the box.
 
-## Features
+## Features (v2.0.0)
 
-* **Automatic Rendering:** Detects and renders LaTeX expressions on the fly.
-* **KaTeX Powered:** Utilizes the fast and efficient KaTeX library.
-* **Supports Inline and Display Math:** Correctly handles both `$..$` and `$$..$$` delimiters (as well as `\(...\)` and `\[...\]`).
-* **Dynamic Content Handling:** Uses a `MutationObserver` to render formulas even in content loaded dynamically (like Gemini responses).
-* **Visual Highlighting:** Adds a configurable light gray background and padding to rendered formulas via `custom_styles.css`.
-* **Self-Contained:** Bundles the KaTeX library (JS, CSS, fonts) so it works offline and doesn't rely on external CDNs.
-* **Manifest V3 Compliant:** Built using the current Chrome extension standard.
+* **Gemini Notebook & Legacy Domain Support:** Works on both `https://notebook.google.com/*` and `https://notebooklm.google.com/*`.
+* **Chemistry & Units (`mhchem`):** Renders `\ce{...}` and `\pu{...}` expressions (both inside math delimiters and standalone, e.g. `\ce{2H2 + O2 -> 2H2O}`).
+* **Click-to-Copy LaTeX:** Click any rendered equation (both natively rendered KaTeX formulas and extension-rendered formulas) to copy the raw LaTeX source to your clipboard (plus `copy-tex` support when copying text selections).
+* **Safe Coexistence with Native Rendering:** Automatically skips already-rendered `.katex` / `<math>` / `mjx-container` elements, `<code>` / `<pre>` blocks, and `contenteditable` editors so typing or native equations are never broken.
+* **Currency False-Positive Protection:** Uses Pandoc/GFM-style delimiter rules so prose like `Costs $5 and $10` is not misparsed as math.
+* **Adaptive Dark & Light Mode Styling:** Uses CSS `color-mix()` highlighting by default so formulas stay readable in both Light Mode and Dark Mode (configurable via the extension popup).
+* **Crash-Free Performance on Large Documents:** Replaces full-`body` synchronous re-renders with a debounced, time-sliced incremental queue (`requestIdleCallback`) and pauses the `MutationObserver` during DOM updates.
+* **Self-Contained & Up-to-Date:** Bundles **KaTeX `v0.19.1`**, `mhchem`, `copy-tex`, and all `.woff2` fonts locally (no external CDNs).
 
-## Installation (from source)
+## Installation (Load Unpacked)
 
-1.  **Download/Clone:** Obtain the extension files (e.g., by cloning the repository or downloading a source code archive).
+All required KaTeX files and `.woff2` fonts are already bundled in the repository—no manual download needed.
 
-2.  **Check for KaTeX Files:** Look inside the downloaded/cloned folder. Does a subfolder named `katex` already exist and contain files like `katex.min.js`, `katex.min.css`, and a `fonts` subfolder?
-    * **If YES:** The necessary KaTeX files are already included in the repository. You can **skip Step 3**.
-    * **If NO:** You need to download KaTeX manually as described in Step 3.
+1. Clone or download this repository.
+2. Open Chrome and navigate to `chrome://extensions/`.
+3. Enable **Developer mode** (top right).
+4. Click **Load unpacked** and select the `notebooklm-latex-renderer` folder.
+5. Open [Gemini Notebook](https://notebook.google.com/) and click the extension icon in the toolbar to configure options.
 
-3.  **Download KaTeX (Only if not already included):**
-    * Go to the [KaTeX Releases page](https://github.com/KaTeX/KaTeX/releases).
-    * Download the latest release archive (e.g., `katex.zip` or `katex.tar.gz`).
-    * Extract the archive.
+## Configuration
 
-4.  **Organize Files (Only if KaTeX was downloaded in Step 3):**
-    * Create a `katex` subfolder inside the main extension directory (`notebooklm-latex-renderer/`).
-    * Copy the following files/folders from the extracted KaTeX archive into the `katex` subfolder:
-        * `katex.min.css`
-        * `katex.min.js`
-        * `contrib/auto-render.min.js` (Copy this file directly into `katex/`, renaming it or adjusting the manifest path if needed - the current manifest expects it as `katex/auto-render.min.js`)
-        * The entire `fonts` folder.
-        * **Important:** Also copy the KaTeX `LICENSE` file (or similar, e.g., `COPYING`) into this `katex` directory or the project root.
+Click the extension toolbar icon to configure:
 
-5.  **Verify File Structure:** Ensure your final structure looks like this (the `katex` folder should be present either from the download or because it was already in the repository):
-    ```
-    notebooklm-latex-renderer/
-    ├── manifest.json
-    ├── content_script.js
-    ├── custom_styles.css
-    ├── README.md
-    ├── (Optional: LICENSE file for this project)
-    └── katex/
-        ├── katex.min.css
-        ├── katex.min.js
-        ├── auto-render.min.js
-        ├── LICENSE         <-- KaTeX License file
-        └── fonts/
-            ├── KaTeX_AMS-Regular.woff2
-            ├── ... (all other .woff2 files)
-    ```
+* **Master Toggle:** Enable or disable the extension on the fly.
+* **Chemistry (`mhchem`):** Toggle `\ce{...}` and `\pu{...}` support.
+* **Inline `$...$` Rendering:** Toggle single-dollar inline math (with currency protection).
+* **Click-to-Copy:** Toggle copying raw LaTeX on click.
+* **Formula Highlighting:** Choose between **Auto (Dark & Light Mode)**, **Off (Transparent)**, or a **Custom Accent Color**.
 
-6.  **Load in Chrome:**
-    * Open Chrome and navigate to `chrome://extensions/`.
-    * Enable "Developer mode" (toggle switch usually in the top right).
-    * Click "Load unpacked".
-    * Select the main `notebooklm-latex-renderer` folder (which now definitely contains the `katex` subfolder).
+## Development & Tests
 
-## Usage
+No build step is required. Run the automated parser, KaTeX integration, and manifest validation tests with Node.js (v20+):
 
-Once installed and enabled, simply navigate to `https://notebooklm.google.com/`. The extension will automatically detect and render any LaTeX formulas within the chat/notebook content as it appears.
+```bash
+node --test tests/parser.test.js
+```
 
-## Configuration / Customization
+## Project Structure
 
-* **Chat Container Selector:** The `content_script.js` uses a `CHAT_CONTAINER_SELECTOR` constant to know where to look for dynamically added content. The default (`'body'`) is broad. For better performance, inspect the NotebookLM page structure (using F12 Developer Tools) and find a more specific CSS selector for the main chat/message area. Update the constant in `content_script.js` accordingly.
-* **Styling:** Modify the `custom_styles.css` file to change the appearance of the rendered formulas (e.g., background color, padding, border-radius). Remember to reload the extension in `chrome://extensions/` after making changes to CSS or JS files.
-
-## Dependencies
-
-* [KaTeX](https://katex.org/) - Included in the `katex/` directory. Distributed under the MIT License.
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit pull requests or open issues. (Optional: Add more specific contribution guidelines if desired).
+```text
+notebooklm-latex-renderer/
+├── manifest.json         # Manifest V3 configuration (notebook.google.com & notebooklm.google.com)
+├── math_parser.js        # Pure LaTeX/mhchem tokenizer with currency false-positive protection
+├── content_script.js     # Incremental time-sliced renderer, MutationObserver, Click-to-Copy
+├── custom_styles.css     # Light/Dark-mode adaptive styling & copy toast
+├── popup.html            # Extension settings UI
+├── popup.js              # chrome.storage.sync bindings
+├── icons/                # 16px, 48px, 128px PNG extension icons
+├── katex/                # Bundled KaTeX v0.19.1 (JS, CSS, mhchem, copy-tex, woff2 fonts, LICENSE)
+├── tests/
+│   └── parser.test.js    # Unit, integration, manifest & large-document stress tests
+└── LICENSE               # Project MIT License
+```
 
 ## License
 
-This project itself is licensed under the MIT License - see the (optional) `LICENSE` file for details.
-
-This project includes the KaTeX library (in the `katex/` directory), which is distributed under its own MIT License. You must retain the KaTeX copyright notice and license file when distributing this extension, as required by the KaTeX license.
+* This project is licensed under the **MIT License** — see [LICENSE](LICENSE).
+* Bundles [KaTeX](https://katex.org/) (`v0.19.1`), also distributed under the MIT License — see [katex/LICENSE](katex/LICENSE).
